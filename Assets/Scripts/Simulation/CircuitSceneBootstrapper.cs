@@ -161,6 +161,11 @@ namespace Electrode.Simulation
                 managerObj.AddComponent<CircuitHUD>();
             }
 
+            if (managerObj.GetComponent<CircuitWarningBanner>() == null && Object.FindFirstObjectByType<CircuitWarningBanner>() == null)
+            {
+                managerObj.AddComponent<CircuitWarningBanner>();
+            }
+
             if (managerObj.GetComponent<DeviceSelectionController>() == null && Object.FindFirstObjectByType<DeviceSelectionController>() == null)
             {
                 managerObj.AddComponent<DeviceSelectionController>();

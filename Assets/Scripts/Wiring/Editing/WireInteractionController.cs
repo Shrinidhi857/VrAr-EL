@@ -372,6 +372,8 @@ namespace Electrode.Wiring.Editing
                 return true;
             if (CircuitHUD.Instance != null && CircuitHUD.Instance.IsPointerOverHUD(pointerPos))
                 return true;
+            if (CircuitWarningBanner.Instance != null && CircuitWarningBanner.Instance.IsPointerOverBanner(pointerPos))
+                return true;
             return false;
         }
     }

@@ -4,6 +4,7 @@ using System.Text;
 using UnityEngine;
 using Electrode.Breaker;
 using Electrode.Devices;
+using Electrode.UI;
 using Electrode.Wiring;
 
 namespace Electrode.Simulation
@@ -247,12 +248,14 @@ namespace Electrode.Simulation
 
                         if (!coilShouldEnergize && wasEnergized)
                         {
+                            string dropMsg = $"Contactor '{cont.name}' dropped out: {coilReason}";
                             Debug.LogWarning(
                                 $"[SelfHoldTrace] Contactor '{cont.name}' DROPPED OUT | {coilReason} | " +
                                 $"A1={FormatTerm(cont.TermA1)}->{FormatNeighbors(cont.TermA1)}, " +
                                 $"A2={FormatTerm(cont.TermA2)}->{FormatNeighbors(cont.TermA2)}, " +
                                 $"term_no_u={FormatTerm(cont.TermNoU)}->{FormatNeighbors(cont.TermNoU)}, " +
                                 $"term_no_d={FormatTerm(cont.TermNoD)}->{FormatNeighbors(cont.TermNoD)}");
+                            CircuitWarningBanner.Show(dropMsg, AlertSeverity.Warning, 5f, key: $"coil_drop_{cont.GetEntityId()}");
                         }
                         else if (debugCircuitTrace)
                         {
@@ -299,16 +302,24 @@ namespace Electrode.Simulation
                 }
             }
 
-            // 7. Auto-trip MCB on short circuit
-            if (isShortCircuitFault && autoTripOnShortCircuit)
+            // 7. Auto-trip MCB on short circuit & update in-game fault banner
+            if (isShortCircuitFault)
             {
-                for (int m = 0; m < allMcbs.Length; m++)
+                CircuitWarningBanner.SetPersistent("short_circuit", faultMessage, AlertSeverity.Error);
+                if (autoTripOnShortCircuit)
                 {
-                    if (allMcbs[m] != null && allMcbs[m].IsClosed)
+                    for (int m = 0; m < allMcbs.Length; m++)
                     {
-                        allMcbs[m].TriggerOverloadTrip(faultMessage);
+                        if (allMcbs[m] != null && allMcbs[m].IsClosed)
+                        {
+                            allMcbs[m].TriggerOverloadTrip(faultMessage);
+                        }
                     }
                 }
+            }
+            else
+            {
+                CircuitWarningBanner.ClearPersistent("short_circuit");
             }
 
             if (debugCircuitTrace && Time.unscaledTime >= nextTraceTime)

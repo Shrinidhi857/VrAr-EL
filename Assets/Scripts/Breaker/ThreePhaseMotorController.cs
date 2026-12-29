@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Electrode.UI;
 using Electrode.Wiring;
 using Electrode.Wiring.Core;
 
@@ -127,10 +128,22 @@ namespace Electrode.Breaker
             if (activeCount == 0)
             {
                 PhaseSummary = "NONE";
+                CircuitWarningBanner.ClearPersistent($"motor_phase_{GetEntityId()}");
             }
             else
             {
                 PhaseSummary = $"{(e1 ? p1 : "-")} / {(e2 ? p2 : "-")} / {(e3 ? p3 : "-")}";
+                if (!HasValidThreePhase)
+                {
+                    CircuitWarningBanner.SetPersistent(
+                        $"motor_phase_{GetEntityId()}",
+                        $"Motor '{name}' invalid 3-phase supply ({PhaseSummary}). Requires distinct L1, L2, and L3.",
+                        AlertSeverity.Warning);
+                }
+                else
+                {
+                    CircuitWarningBanner.ClearPersistent($"motor_phase_{GetEntityId()}");
+                }
             }
 
             int dir = 0;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Electrode.UI;
 using Electrode.Wiring.Core;
 using Electrode.Wiring.Editing;
 using Electrode.Wiring.MeshGen;
@@ -209,8 +210,32 @@ namespace Electrode.Wiring.Integration
 
         public WireInstanceView CreateWire(TerminalAnchor start, TerminalAnchor end, WirePhase phase)
         {
-            if (start == null || end == null || !start.CanConnectTo(end)) return null;
-            if (preventDuplicateConnections && HasConnectionBetween(start, end)) return null;
+            if (start == null || end == null)
+            {
+                CircuitWarningBanner.Show("Invalid wire connection: start or end terminal is missing.", AlertSeverity.Warning, 4f, "wire_null");
+                return null;
+            }
+            if (start == end)
+            {
+                CircuitWarningBanner.Show("Cannot connect a terminal to itself.", AlertSeverity.Warning, 4f, "wire_self");
+                return null;
+            }
+            if (start.IsFull || end.IsFull)
+            {
+                string fullName = start.IsFull ? start.DisplayLabel : end.DisplayLabel;
+                CircuitWarningBanner.Show($"Terminal '{fullName}' is full (max connections reached).", AlertSeverity.Warning, 4f, "wire_full");
+                return null;
+            }
+            if (!start.CanConnectTo(end))
+            {
+                CircuitWarningBanner.Show($"Cannot connect '{start.DisplayLabel}' to '{end.DisplayLabel}'.", AlertSeverity.Warning, 4f, "wire_blocked");
+                return null;
+            }
+            if (preventDuplicateConnections && HasConnectionBetween(start, end))
+            {
+                CircuitWarningBanner.Show($"Duplicate wire blocked: '{start.DisplayLabel}' and '{end.DisplayLabel}' are already connected.", AlertSeverity.Warning, 4f, "wire_dup");
+                return null;
+            }
 
             RefreshObstacleBounds();
 
@@ -284,7 +309,9 @@ namespace Electrode.Wiring.Integration
                 return CreateWire(start, end, phase);
             }
 
-            Debug.LogWarning($"[WireNetworkManager] No matching unoccupied terminal pair found for {phase}. Click & drag directly between any two terminals.");
+            string msg = $"No matching unoccupied terminal pair found for {phase}. Click & drag directly between any two terminals.";
+            Debug.LogWarning($"[WireNetworkManager] {msg}");
+            CircuitWarningBanner.Show(msg, AlertSeverity.Info, 4.5f, $"quick_wire_{phase}");
             return null;
         }
 

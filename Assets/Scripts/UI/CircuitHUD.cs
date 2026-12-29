@@ -104,7 +104,7 @@ namespace Electrode.UI
             }
 
             GUILayout.FlexibleSpace();
-            GUILayout.Label("<size=11><color=#CBD5E1>Click any 3D device to inspect &amp; control.\nDrag terminal-to-terminal to wire.</color></size>", GetRichLabelStyle());
+            GUILayout.Label("<size=11><color=#CBD5E1>Click any 3D device to inspect & control.\nDrag terminal-to-terminal to wire.</color></size>", GetRichLabelStyle());
 
             GUILayout.EndArea();
         }
